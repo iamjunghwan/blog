@@ -534,6 +534,208 @@ html.dark .footnote-tooltip a {
 }
 
 /**
+ * 글 본문 차트 (.post-chart).
+ *
+ * 마크다운 안에 HTML로 적는다. 막대 길이·점 위치는 글에서 인라인 style로 주고,
+ * 색과 모양만 여기서 정한다. 계열은 둘(Next·바닐라)뿐이라 색 변수 두 개로 끝난다.
+ * 값은 막대 옆에 글자로 적어 색만으로 읽히지 않게 한다. 원래 표는 글에서
+ * <details>로 접어 둔다.
+ */
+#article-content .post-chart {
+  --chart-next: #eb6834;
+  --chart-vanilla: #2a78d6;
+  --chart-ink: #0b0b0b;
+  --chart-ink-2: #52514e;
+  --chart-muted: #898781;
+  --chart-grid: #e1e0d9;
+  --chart-surface: #ffffff;
+  /* 전역 figure 규칙(display: table, 가운데 정렬)은 이미지용이다. 차트는 본문 폭을 다 쓴다. */
+  display: block;
+  margin: 1.75rem 0;
+  color: var(--chart-ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+html.dark #article-content .post-chart {
+  --chart-next: #d95926;
+  --chart-vanilla: #3987e5;
+  --chart-ink: #f0efec;
+  --chart-ink-2: #c3c2b7;
+  --chart-grid: #2c2c2a;
+  --chart-surface: #000000;
+}
+
+#article-content .post-chart-title {
+  color: var(--chart-ink);
+  font-weight: 600;
+  text-align: left;
+  margin: 0 0 0.25rem;
+}
+
+#article-content .post-chart-note {
+  color: var(--chart-ink-2);
+  font-size: 0.8125rem;
+  margin-top: 0.5rem;
+}
+
+#article-content .post-chart-legend {
+  display: flex;
+  gap: 1rem;
+  color: var(--chart-ink-2);
+  font-size: 0.8125rem;
+  margin-bottom: 0.75rem;
+}
+
+#article-content .post-chart-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  margin-right: 0.375rem;
+  vertical-align: -0.05em;
+  background: var(--chart-next);
+}
+
+#article-content .post-chart-legend .is-vanilla::before {
+  background: var(--chart-vanilla);
+}
+
+/* 지표마다 단위가 달라 한 축에 못 올린다. 지표별 작은 차트로 나눈다. */
+#article-content .post-chart-grid {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+
+@media (min-width: 640px) {
+  #article-content .post-chart-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+#article-content .post-chart-panel-title {
+  color: var(--chart-ink-2);
+  font-size: 0.8125rem;
+  margin-bottom: 0.375rem;
+}
+
+/* 막대: 이름 | 막대 | 값. 한 항목의 두 막대는 2px 띄워 붙인다. */
+#article-content .post-chart-row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr 3.75rem;
+  align-items: center;
+  column-gap: 0.625rem;
+}
+
+#article-content .post-chart-grid .post-chart-row {
+  grid-template-columns: 3.25rem 1fr 4.5rem;
+}
+
+/* 차트 제목이 곧 이름인 한 줄짜리 차트. 이름 칸을 비우지 않고 없앤다. */
+#article-content .post-chart-grid .post-chart-row.no-label {
+  grid-template-columns: 1fr 4.5rem;
+}
+
+#article-content .post-chart-row + .post-chart-row {
+  margin-top: 0.625rem;
+}
+
+#article-content .post-chart-label {
+  color: var(--chart-ink-2);
+}
+
+#article-content .post-chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid var(--chart-grid);
+}
+
+#article-content .post-chart-bar {
+  display: block;
+  height: 10px;
+  min-width: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-next);
+}
+
+#article-content .post-chart-bar.is-vanilla {
+  background: var(--chart-vanilla);
+}
+
+#article-content .post-chart-values {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  line-height: 12px;
+  color: var(--chart-ink-2);
+}
+
+#article-content .post-chart-values .is-vanilla {
+  color: var(--chart-ink);
+  font-weight: 600;
+}
+
+/* 점 그래프: 점수 차이가 몇 점이라 0부터 그리는 막대로는 안 보인다.
+   축을 70~100으로 두고 점을 찍는다. 위 줄이 Next, 아래 줄이 바닐라다. */
+/* 좌우 여백은 점 반지름+테두리. 100점 점이 칸 밖으로 나가 값 글자를 덮지 않게 한다. */
+#article-content .post-chart-track,
+#article-content .post-chart-axis {
+  margin: 0 8px;
+}
+
+#article-content .post-chart-track {
+  position: relative;
+  height: 22px;
+  background: linear-gradient(var(--chart-grid), var(--chart-grid)) center / 100% 1px no-repeat;
+}
+
+#article-content .post-chart-dot {
+  position: absolute;
+  top: 1px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--chart-next);
+  box-shadow: 0 0 0 2px var(--chart-surface);
+}
+
+#article-content .post-chart-dot.is-vanilla {
+  top: 11px;
+  background: var(--chart-vanilla);
+}
+
+/* 눈금 글자는 눈금 위치에 가운데를 맞춘다. 글에서 left를 준다. */
+#article-content .post-chart-axis {
+  position: relative;
+  height: 1rem;
+  color: var(--chart-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#article-content .post-chart-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+#article-content .post-chart-table summary {
+  cursor: pointer;
+  color: var(--chart-ink-2);
+  font-size: 0.8125rem;
+}
+
+@media (forced-colors: active) {
+  #article-content .post-chart-bar,
+  #article-content .post-chart-dot {
+    forced-color-adjust: none;
+  }
+}
+
+/**
  * 메인 최신 글 코버플로우 캐러셀.
  *
  * Tailwind 3에는 perspective·mask-image 유틸리티가 없어 여기에 직접 적는다.
