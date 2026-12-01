@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { relativeLabel } from "@/app/lib/date/relative";
+import { isNew, relativeLabel } from "@/app/lib/date/relative";
 
 // now를 인자로 받으므로 시간을 고정해 검증할 수 있다.
 const NOW = new Date(2026, 9, 14, 12, 0, 0); // 2026-10-14 12:00 로컬
@@ -57,4 +57,21 @@ test("경과 시간이 아니라 달력 날짜로 센다", () => {
 test("해를 넘겨도 날짜 차이를 맞게 센다", () => {
   const newYear = new Date(2027, 0, 5, 9, 0, 0); // 2027-01-05
   assert.equal(relativeLabel("2026-12-27", newYear, "ko"), "9일 전");
+});
+
+test("오늘 올린 글은 NEW", () => {
+  assert.equal(isNew("2026-10-14", NOW), true);
+});
+
+test("6일 전까지는 NEW (오늘 포함 7일, 경계)", () => {
+  assert.equal(isNew("2026-10-08", NOW), true);
+});
+
+test("7일 전부터는 NEW가 아니다 (경계)", () => {
+  assert.equal(isNew("2026-10-07", NOW), false);
+});
+
+test("미래 날짜와 잘못된 날짜는 NEW가 아니다", () => {
+  assert.equal(isNew("2026-10-15", NOW), false);
+  assert.equal(isNew("2026/10/14", NOW), false);
 });

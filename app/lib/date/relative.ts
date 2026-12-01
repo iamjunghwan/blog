@@ -45,6 +45,19 @@ export function relativeLabel(
   return t.daysAgo(days);
 }
 
+/** 오늘을 포함해 이 일수 안에 올린 글에 NEW를 붙인다. */
+export const NEW_LIMIT_DAYS = 7;
+
+/**
+ * 목록에서 NEW 배지를 붙일 글인지. relativeLabel처럼 브라우저의 now로 부른다.
+ * @param date parsePost가 정규화한 "YYYY-MM-DD"
+ * @param now  보는 시점
+ */
+export function isNew(date: string, now: Date): boolean {
+  const days = daysSince(date, now);
+  return days !== null && days >= 0 && days < NEW_LIMIT_DAYS;
+}
+
 /**
  * 두 날짜 사이의 "달력 일수"를 센다. 경과 시간이 아니다.
  *
