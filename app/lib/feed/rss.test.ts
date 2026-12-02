@@ -47,6 +47,13 @@ test("제목의 &와 <를 이스케이프한다", () => {
   assert.ok(!xml.includes("A & B"));
 });
 
+test("따옴표도 바꾸고, &를 가장 먼저 바꾼다", () => {
+  // &가 나중에 바뀌면 앞서 만든 &quot; 같은 엔티티의 &까지 다시 바뀐다.
+  const xml = buildRss([makePost({ title: `"x" 'y' &amp;` })], "ko");
+
+  assert.ok(xml.includes("<title>&quot;x&quot; &apos;y&apos; &amp;amp;</title>"));
+});
+
 test("en 글의 link와 guid는 /en 경로다", () => {
   const xml = buildRss([makePost({ lang: "en" })], "en");
 
