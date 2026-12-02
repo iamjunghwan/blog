@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { SITE_URL } from "@/app/lib/site";
+import { feedUrl } from "@/app/lib/feed/rss";
 import { localePath } from "@/app/lib/i18n/paths";
 import { SITE_COPY } from "@/app/lib/i18n/site-copy";
 import type { Lang } from "@/app/lib/posts/types";
@@ -37,9 +38,13 @@ export function generateCommonMetadata(options: MetadataOptions): Metadata {
     hasCounterpart = false,
   } = options;
 
+  // 피드 링크는 모든 페이지에 넣는다. layout에만 두면 자기 alternates를 가진 페이지에서
+  // Next 메타데이터 병합이 layout의 alternates를 통째로 덮어 링크가 사라진다.
+  const feed = { types: { "application/rss+xml": feedUrl(lang) } };
+
   const alternates =
     path === undefined
-      ? undefined
+      ? feed
       : {
           canonical: `${SITE_URL}${localePath(lang, path)}`,
           // 반대판이 없으면 자기 자신만 적는다. 없는 주소를 가리키면 구글이 오류로 본다.
@@ -49,12 +54,13 @@ export function generateCommonMetadata(options: MetadataOptions): Metadata {
                 en: `${SITE_URL}${localePath("en", path)}`,
               }
             : { [lang]: `${SITE_URL}${localePath(lang, path)}` },
+          ...feed,
         };
 
   return {
     title,
     description,
-    ...(alternates === undefined ? {} : { alternates }),
+    alternates,
     openGraph: {
       title,
       description,
