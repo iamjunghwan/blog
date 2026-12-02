@@ -6,3 +6,12 @@
 
 /images/*
   Cache-Control: public, max-age=31536000, immutable
+
+# RSS 피드. 정적 export는 Route Handler의 응답 헤더를 버려서, 그대로 두면
+# 확장자로 타입이 정해진다. Content-Type은 여기에만 적는다 —
+# 여러 규칙에 같은 헤더가 있으면 쉼표로 이어 붙어 값이 깨진다.
+/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/en/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
