@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: Props) {
     lang: "ko",
     path: `/${post.slug}`,
     hasCounterpart: counterpart(allPosts(), post.slug, "ko") !== undefined,
+    appendSiteName: true,
   });
 }
 

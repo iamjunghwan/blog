@@ -17,6 +17,11 @@ import type { Lang } from "@/app/lib/posts/types";
 type SiteCopy = {
   /** 사이트 이름. og:site_name과 구조화 데이터가 함께 쓴다. */
   siteName: string;
+  /**
+   * 홈 <title>. "iaman" 한 단어만 두면 구글이 "I am an…"·"Iman" 같은 흔한 말로 읽어
+   * 브랜드 검색에서 밀린다. 이름 뒤에 무슨 사이트인지 붙인다.
+   */
+  homeTitle: string;
   /** 홈 */
   home: string;
   /** 소개 */
@@ -30,6 +35,7 @@ type SiteCopy = {
 export const SITE_COPY: Record<Lang, SiteCopy> = {
   ko: {
     siteName: "iaman",
+    homeTitle: "iaman | 프론트엔드 개발 블로그",
     home: "'왜'라는 질문으로 문제에 접근하고 해결하는 프론트엔드 엔지니어의 블로그. 궁금한 것을 파고들어 공부하고 기록합니다.",
     about:
       "'왜'라는 질문으로 문제에 접근하고 해결하는 프론트엔드 엔지니어입니다. 어떤 사람이고 무엇을 공부해 왔는지 적었습니다.",
@@ -39,6 +45,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
   },
   en: {
     siteName: "iaman",
+    homeTitle: "iaman | Frontend Engineering Blog",
     home: "A blog by a frontend engineer who approaches problems by asking why. Digging into whatever I'm curious about, studying it, and writing it down.",
     about:
       "A frontend engineer who approaches and solves problems by asking why. Who I am and what I have been studying.",

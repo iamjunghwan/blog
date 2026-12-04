@@ -25,3 +25,22 @@ test("path가 있으면 canonical과 피드 링크를 함께 넣는다", () => {
     "application/rss+xml": "https://iaman.kr/feed.xml",
   });
 });
+
+test("appendSiteName이면 <title>에만 사이트 이름을 붙인다", () => {
+  const metadata = generateCommonMetadata({
+    title: "글 제목",
+    description: "d",
+    lang: "ko",
+    appendSiteName: true,
+  });
+
+  assert.equal(metadata.title, "글 제목 | iaman");
+  // 공유 카드 제목은 og:site_name이 따로 있어 글 제목 그대로 둔다
+  assert.equal((metadata.openGraph as { title?: string }).title, "글 제목");
+});
+
+test("appendSiteName이 없으면 title을 그대로 둔다", () => {
+  const metadata = generateCommonMetadata({ title: "t", description: "d", lang: "en" });
+
+  assert.equal(metadata.title, "t");
+});

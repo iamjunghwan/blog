@@ -8,7 +8,7 @@ import { JsonLd, websiteJsonLd } from "@/app/lib/seo/json-ld";
 // 물려받아, 구글이 목록 전체를 메인의 중복으로 보고 색인에서 뺀다.
 export async function generateMetadata() {
   return generateCommonMetadata({
-    title: "iaman",
+    title: SITE_COPY.en.homeTitle,
     description: SITE_COPY.en.home,
     lang: "en",
     path: "/",

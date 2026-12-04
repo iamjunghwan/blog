@@ -20,6 +20,11 @@ export interface MetadataOptions {
   path?: string;
   /** 반대 언어판이 있는가. 없으면 hreflang을 한쪽만 넣는다. */
   hasCounterpart?: boolean;
+  /**
+   * <title> 뒤에 " | iaman"을 붙인다. 글이 색인될 때마다 사이트 이름이 함께 쌓여
+   * 브랜드 검색에 도움이 된다. og:title은 og:site_name이 따로 있어 글 제목만 둔다.
+   */
+  appendSiteName?: boolean;
 }
 
 const OG_LOCALE: Record<Lang, string> = {
@@ -36,7 +41,12 @@ export function generateCommonMetadata(options: MetadataOptions): Metadata {
     lang,
     path,
     hasCounterpart = false,
+    appendSiteName = false,
   } = options;
+
+  const documentTitle = appendSiteName
+    ? `${title} | ${SITE_COPY[lang].siteName}`
+    : title;
 
   // 피드 링크는 모든 페이지에 넣는다. layout에만 두면 자기 alternates를 가진 페이지에서
   // Next 메타데이터 병합이 layout의 alternates를 통째로 덮어 링크가 사라진다.
@@ -58,7 +68,7 @@ export function generateCommonMetadata(options: MetadataOptions): Metadata {
         };
 
   return {
-    title,
+    title: documentTitle,
     description,
     alternates,
     openGraph: {
