@@ -1,33 +1,19 @@
-// import { dirname } from "path";
-// import { fileURLToPath } from "url";
-// import { FlatCompat } from "@eslint/eslintrc";
+// eslint-config-next 16부터는 flat config를 직접 내보낸다. FlatCompat가 필요 없다.
+import { defineConfig, globalIgnores } from "eslint/config";
+import next from "eslint-config-next";
 
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = dirname(__filename);
-
-// const compat = new FlatCompat({
-//   baseDirectory: __dirname,
-// });
-
-// const eslintConfig = [
-//   ...compat.extends("next/core-web-vitals", "next/typescript"),
-
-// ];
-
-// export default eslintConfig;
-
-import { FlatCompat } from "@eslint/eslintrc";
-const compat = new FlatCompat({
-  // import.meta.dirname is available after Node.js v20.11.0
-  baseDirectory: import.meta.dirname,
-});
-const eslintConfig = [
-  ...compat.config({
-    extends: ["next"],
+const eslintConfig = defineConfig([
+  ...next,
+  {
     rules: {
       "react/no-unescaped-entities": "off",
       "@next/next/no-page-custom-font": "off",
+      // 정적 export라 "N일 전"·NEW·테마처럼 브라우저에서만 아는 값은 마운트 뒤
+      // effect에서 setState로 넣는다. 첫 렌더를 서버 HTML과 맞추려는 의도된 패턴이다.
+      "react-hooks/set-state-in-effect": "off",
     },
-  }),
-];
+  },
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+]);
+
 export default eslintConfig;

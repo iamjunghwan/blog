@@ -1,0 +1,8 @@
+# 단일 패키지 저장소다. pnpm 10은 overrides를 package.json이 아니라 여기서 읽는다.
+
+# 하위 의존성의 알려진 취약점을 같은 메이저 안에서 막는다.
+# - @tailwindcss/typography가 postcss-selector-parser를 6.0.10으로 고정해 둔다
+# - yaml은 tailwindcss의 postcss-load-config가 peer로 끌어온다
+overrides:
+  postcss-selector-parser@6: ^6.1.5
+  yaml@2: ^2.8.3
