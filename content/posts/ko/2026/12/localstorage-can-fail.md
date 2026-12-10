@@ -11,14 +11,13 @@ draft: true
 
 ---
 
-현재 이 블로그도 localStorage로 테마를 관리하고 있다. 다크 모드를 고르면 `blog-Theme` 키에 값이 남고, 다음에 들어와도 같은 테마로 열린다.
+현재 이 블로그도 next-themes로 localStorage에 테마를 저장하고 있다. 다크 모드를 고르면 `blog-Theme` 키에 값이 남고, 다음에 들어와도 같은 테마로 열린다.
 
 ```ts
 localStorage.setItem("blog-Theme", "dark");
 ```
 
-스토리지를 사용할 때 실패를 떠올리지 않았다.
-실패라기 보다는 스토리지에 key 값이 없어지거나 잘못 들어간 값에 대해서만 생각하게 된다.
+localStorage를 쓰면서 실패를 떠올린 적은 없었다. 걱정한 것은 키가 없어지거나 값이 잘못 들어간 경우 정도였다.
 
 그런데 next-themes 라이브러리 내부를 들여다보면 이 줄이 `try { ... } catch {}`로 감싸여 있다. 이유가 있다. **이 한 줄은 예외를 던질 수 있다.** 그것도 `setItem`보다 앞에서, `localStorage`라는 이름을 읽는 순간에 던질 수 있다. 저장에 성공했는데 어느 날 값이 조용히 사라져 있는 경우도 있다.
 
@@ -26,7 +25,7 @@ localStorage.setItem("blog-Theme", "dark");
 
 ## 1. 우리는 localStorage를 언제 쓰나
 
-localStorage를 고르는 이유는 대개 셋이다.
+localStorage를 고를 때 기대하는 것을 sessionStorage와 나란히 놓으면 이렇다.
 
 | 기대하는 것                                  | localStorage         | sessionStorage                                               |
 | -------------------------------------------- | -------------------- | ------------------------------------------------------------ |
@@ -107,6 +106,58 @@ function isQuotaExceeded(e: unknown): boolean {
 
 legacy 코드 값 `22`도 MDN에 남아 있지만 숫자에 기대지 않는다. 브라우저마다 다른 코드를 썼다는 이야기도 있는데, 1차 출처로 확인하지 못해 여기서는 다루지 않는다.
 
+### 블로그에서 QuotaExceededError 강제해 보기
+
+말로만 보면 와닿지 않아서 이 블로그를 로컬에서 띄우고 Chrome 개발자 도구 콘솔에서 직접 채워 봤다.
+
+먼저 테마 키와 이전 실험의 흔적을 지우고 새로고침한다. 기본 테마(light)로 열린다.
+
+```js
+Object.keys(localStorage).filter((k) => k.startsWith("fill-")).forEach((k) => localStorage.removeItem(k));
+localStorage.removeItem("blog-Theme");
+```
+
+그다음 저장소를 끝까지 채운다. 1M 문자부터 시작해 실패할 때마다 크기를 반으로 줄인다. 1자 단위까지 내려가면 빈틈이 거의 남지 않는다.
+
+```js
+let n = 0;
+for (let size = 1024 * 1024; size >= 1; size = Math.floor(size / 2)) {
+  try { for (;;) localStorage.setItem(`fill-${n++}`, "x".repeat(size)); } catch {}
+}
+const total = Object.keys(localStorage).reduce((s, k) => s + k.length + localStorage.getItem(k).length, 0);
+console.log("저장된 총 문자 수(키+값):", total.toLocaleString());
+
+try {
+  localStorage.setItem("blog-Theme", "dark");
+  console.log("테마 저장 성공");
+} catch (e) {
+  console.log("테마 저장 실패 →", e.name);
+}
+```
+
+결과는 이렇다.
+
+```text
+저장된 총 문자 수(키+값): 5,242,879
+테마 저장 실패 → QuotaExceededError
+```
+
+키와 값의 문자 수를 합쳐 5,242,879에서 더 들어가지 않았다. 5 × 2^20 = 5,242,880보다 1 작다. 숫자는 Storage Standard의 권장값과 같다. 다만 스펙은 이 값을 바이트로 정의하는데, 여기서 센 것은 문자 수다. Chrome이 내부에서 문자를 몇 바이트로 세는지는 확인하지 않았다. ASCII 문자만 넣은 한 번의 실험이라 한글처럼 다른 문자에서도 같은지도 확인하지 않았다.
+
+`"blog-Theme"`과 `"dark"`를 합쳐 14자인데, 그 14자가 들어갈 자리가 없다. 처음에는 1K 문자 단위로만 채웠는데, 그때는 남은 틈에 14자가 들어가서 테마 저장이 성공했다. **"가득 찼다"는 것은 다음에 쓰려는 값이 들어갈 자리가 없다는 뜻이다.** 작은 값은 가득 찬 것처럼 보이는 저장소에도 들어갈 수 있다.
+
+이 상태에서 화면의 다크 모드 토글을 눌러 봤다.
+
+```text
+토글 클릭 → 화면은 dark로 바뀐다
+새로고침 → light로 돌아온다
+콘솔 → 아무 오류도 없다
+```
+
+next-themes가 `setItem`의 실패를 빈 `catch`로 삼켰기 때문이다. 사용자는 테마를 바꿨다고 믿지만 저장되지 않았다. 테마라서 괜찮은 실패다. 같은 일이 작성 중인 글에서 일어나면 이야기가 달라진다. 이 차이는 8절에서 다룬다.
+
+실험이 끝나면 처음의 정리 코드를 다시 실행해 채운 값을 지운다.
+
 ## 4. 흔히 하는 잘못된 방어 코드
 
 ```ts
@@ -141,7 +192,7 @@ const theme = localStorage.getItem("theme") ?? "light";
 
 ## 5. 사용 가능 여부 확인하기
 
-MDN은 실제로 한 번 써 보고 지우는 방식을 권한다. 현재 MDN의 `storageAvailable`을 TypeScript로 옮기면 이렇다.
+MDN은 실제로 한 번 써 보고 지우는 방식을 권한다. MDN의 `storageAvailable`을 바탕으로 localStorage 전용으로 고쳐 쓰면 이렇다. 서버 검사(`typeof window`)는 MDN 예제에 없는 것을 더했다.
 
 ```ts
 export function getLocalStorage(): Storage | null {
@@ -277,19 +328,32 @@ const full = createSafeStorage(() => ({
 full.set("draft", "..."); // { ok: false, reason: "quota" }
 ```
 
-## 7. React에서 접근 지점을 한 곳에 모으는 이유
+## 7. React 훅으로 연결하기
 
-컴포넌트마다 `localStorage`를 직접 부르면 같은 문제가 여러 곳에서 따로 터진다.
+6절의 wrapper를 React 컴포넌트에서 쓰려면 한 가지가 더 필요하다. localStorage는 React 바깥의 저장소라서 값이 바뀌어도 React가 모른다. 이런 외부 저장소를 구독하는 훅이 `useSyncExternalStore`다.
 
-| 흩어진 직접 접근의 문제                                                      | 한 곳에 모으면                               |
-| ---------------------------------------------------------------------------- | -------------------------------------------- |
-| 렌더 중에 읽어서 서버에서 실패하거나, 서버와 클라이언트의 첫 화면이 달라진다 | 서버 값과 클라이언트 값을 정하는 곳이 하나다 |
-| 어떤 컴포넌트는 `try`를 쓰고 어떤 컴포넌트는 안 쓴다                         | 예외 처리가 wrapper 한 곳에 있다             |
-| `"theme"`, `"Theme"`, `"app-theme"`처럼 키가 흩어지고 겹친다                 | 키 목록을 한 파일에서 관리한다               |
-| 테스트하려면 전역 `localStorage`를 흉내 내야 한다                            | `createSafeStorage`에 가짜 저장소를 넘긴다   |
-| 같은 키를 쓰는 다른 컴포넌트가 변경을 모른다                                 | 변경 알림을 한 곳에서 보낸다                 |
+### useSyncExternalStore는 언제, 왜 쓰나
 
-마지막 줄이 React에서 특히 중요하다. localStorage는 React 바깥의 저장소라서 값이 바뀌어도 React가 모른다. 이런 외부 저장소를 구독하는 훅이 `useSyncExternalStore`다.
+React 문서는 이 훅을 "외부 저장소(external store)를 구독하게 해 주는 훅"이라고 정의한다. 컴포넌트는 보통 props, state, context에서만 데이터를 읽는다. 그런데 가끔 React 바깥에 있으면서 시간이 지나며 바뀌는 값을 읽어야 할 때가 있다. 문서가 꼽는 경우는 둘이다.
+
+| 경우 | 예 |
+| --- | --- |
+| React 바깥에 상태를 두는 서드파티 상태 관리 라이브러리 | 문서 예제의 `todoStore` |
+| 바뀌는 값과 그 변경을 알리는 이벤트를 가진 브라우저 API | `navigator.onLine` + `online`/`offline` 이벤트 |
+
+localStorage는 두 번째에 해당한다. 값은 `getItem`으로 읽고, 다른 탭의 변경은 `storage` 이벤트로 알 수 있다. 문서는 `navigator.onLine`을 두고 "React가 모르는 사이에 바뀔 수 있으니 `useSyncExternalStore`로 읽으라"고 설명한다. localStorage도 똑같다.
+
+**왜** 이 훅이어야 할까. `useState`에 담긴 값은 `setState`를 부르면 React가 다시 렌더한다. localStorage 값은 `setItem`을 불러도 React에 아무 신호가 가지 않는다. `useSyncExternalStore`는 그 신호를 이어 준다.
+
+```text
+subscribe(callback)   저장소가 바뀌면 callback을 부르겠다고 등록한다
+getSnapshot()         지금 값을 읽는다
+        ↓
+callback이 불리면 React가 getSnapshot()을 다시 부르고
+이전 값과 Object.is로 비교해 다르면 컴포넌트를 다시 렌더한다
+```
+
+**언제 쓰지 않나**도 문서에 있다. 가능하면 `useState`나 `useReducer` 같은 React의 기본 상태를 쓰라고 권한다. 이 훅은 주로 React가 아닌 기존 코드와 연결해야 할 때 쓸모가 있다. 앱 안에서만 쓰는 값이라면 React state로 충분하다. 새로고침 뒤에도 남아야 하거나 다른 탭과 공유해야 해서 localStorage에 둘 때 이 훅이 필요해진다.
 
 ### 같은 탭의 변경은 직접 알린다
 
@@ -315,7 +379,7 @@ export function setAndNotify(key: string, value: string) {
 }
 ```
 
-### 훅
+### useStoredValue 훅
 
 ```tsx
 // lib/useStoredValue.ts
@@ -398,7 +462,7 @@ wrapper가 예외를 결과로 바꿔 줬다. 그 결과로 무엇을 할지는 
 | 작성 중인 글의 임시저장 | 사용자가 쓴 내용            | 실패하거나 메모리뿐이면 **알린다**. 서버 임시저장을 고려한다 |
 | 로그인 상태, 권한       | 인증 흐름 전체              | localStorage에 기대지 않는다. 서버 세션이 기준이다           |
 
-테마는 앞의 `ThemeToggle` 그대로 둬도 된다. 실패하면 `setValue`가 `{ ok: false }`를 돌려주고, 화면은 기본값을 유지한다. 도입에서 본 next-themes가 빈 `catch`로 실패를 삼키는 것도 같은 판단이다. 테마를 잃는 것은 사용자에게 알릴 만한 일이 아니다.
+테마는 앞의 `ThemeToggle` 그대로 둬도 된다. 실패하면 `setValue`가 `{ ok: false }`를 돌려주고, 저장값이 바뀌지 않았으니 화면도 이전 테마에 머문다. 3절 실험의 next-themes는 반대로 화면은 바꾸고 저장만 조용히 포기했다. 방식은 다르지만 사용자에게 알리지 않는다는 판단은 같다. 테마를 잃는 것은 알릴 만한 일이 아니다.
 
 임시저장은 다르다. 사용자는 저장됐다고 믿고 탭을 닫는다.
 
@@ -431,26 +495,25 @@ OWASP HTML5 Security Cheat Sheet는 Local Storage 절에서 몇 가지를 분명
 
 브라우저 개발자 도구를 열 수 있는 사용자라면 누구나 이 "로컬 권한이 있는 사용자"에 해당한다고 본다. 그러니 **권한, 역할, 가격, 결제 상태처럼 결과에 영향을 주는 값은 서버가 판단한다.** localStorage의 `role: "admin"`은 화면을 어떻게 그릴지에 대한 힌트일 수는 있어도 근거가 될 수는 없다.
 
-읽은 값은 항상 검증한다. 7절의 `Codec`이 그 자리다. 객체라면 타입 가드로 모양을 확인한다.
+읽은 값은 항상 검증한다. 7절의 `Codec`이 그 자리다. 4절의 잘못된 예 3처럼 객체를 저장했다면 타입 가드로 모양을 확인한다.
 
 ```ts
-type Draft = { title: string; body: string; savedAt: number };
+type Settings = { fontSize: number; sidebar: "open" | "closed" };
 
-function isDraft(v: unknown): v is Draft {
+function isSettings(v: unknown): v is Settings {
   if (typeof v !== "object" || v === null) return false;
-  const d = v as Record<string, unknown>;
+  const s = v as Record<string, unknown>;
   return (
-    typeof d.title === "string" &&
-    typeof d.body === "string" &&
-    typeof d.savedAt === "number"
+    typeof s.fontSize === "number" &&
+    (s.sidebar === "open" || s.sidebar === "closed")
   );
 }
 
-export const draftCodec: Codec<Draft> = {
+export const settingsCodec: Codec<Settings> = {
   parse: (raw) => {
     try {
       const v: unknown = JSON.parse(raw);
-      return isDraft(v) ? v : null;
+      return isSettings(v) ? v : null;
     } catch {
       return null; // 깨진 JSON은 "값 없음"으로
     }
@@ -463,7 +526,7 @@ export const draftCodec: Codec<Draft> = {
 
 ## 정리
 
-localStorage는 세 가지로 실패한다. 접근이 막히고, 꽉 차고, 조용히 사라진다. 앞의 둘은 예외로, 마지막은 `null`로 드러난다. 그래서 모든 접근을 한 곳에 모아 예외를 결과로 바꾸고, React에는 `useSyncExternalStore`로 연결했다.
+localStorage는 세 가지로 실패한다. 접근이 막히고, 꽉 차고, 조용히 사라진다. 앞의 둘은 예외로, 마지막은 `null`로 드러난다. 그래서 읽기·쓰기를 wrapper로 감싸 예외를 결과로 바꿨다. React에서는 저장값이 바뀌면 화면이 따라 바뀌도록 훅 하나로 연결했다.
 
 그다음은 코드가 아니라 판단의 문제다. localStorage에 값을 넣기 전에 이 질문을 한 번 해 본다.
 
@@ -490,4 +553,5 @@ localStorage는 세 가지로 실패한다. 접근이 막히고, 꽉 차고, 조
 - [Node.js — Globals: localStorage](https://nodejs.org/api/globals.html#localstorage) — Node의 전역 localStorage와 `--localstorage-file`
 - [MDN — Window: storage event](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event) — 다른 문서에서만 발생, 변경한 창에서는 발생하지 않음
 - [OWASP — HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) — Local Storage 보안 권고
-- [React — useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) — `getSnapshot`·`getServerSnapshot` 규칙
+- [React — useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) — 외부 저장소 구독, 언제 쓰나, `getSnapshot`·`getServerSnapshot` 규칙
+- [next-themes v0.4.6 — src/index.tsx](https://github.com/pacocoursey/next-themes/blob/v0.4.6/next-themes/src/index.tsx) — 이 블로그의 테마 라이브러리. `setItem`·`getItem`을 `try/catch`로 감싼다
