@@ -4,6 +4,7 @@ title: "localStorage는 항상 안전하지 않으며 실패 가능한 브라우
 description: "localStorage.setItem 한 줄도 예외를 던질 수 있다. SecurityError와 QuotaExceededError가 나는 조건, 흔한 잘못된 방어 코드, TypeScript wrapper와 React 훅, 데이터 중요도별 실패 정책까지 정리한다."
 date: 2026-12-09
 tags: ["javascript", "browser"]
+thumbnail: "/uploads/2026/12/localstorage-can-fail.png"
 draft: true
 ---
 
