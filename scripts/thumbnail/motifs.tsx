@@ -936,3 +936,51 @@ export function Direct({ accent }: Shape) {
     </>
   );
 }
+
+/**
+ * 실패하는 저장소 — 위에 저장소 셋, 아래에 wrapper 하나.
+ *
+ * 왼쪽부터 접근이 막힌 저장소(가위표, SecurityError), 끝까지 찬 저장소
+ * (QuotaExceededError), 점선으로 흐려지는 저장소(ITP처럼 조용히 사라짐)다.
+ * 세 갈래 실패가 모두 한 wrapper로 모여 체크 하나로 끝난다는 것이
+ * 글의 요점이라 아래 상자만 또렷하게 둔다.
+ */
+export function Fallible({ accent }: Shape) {
+  const W = 96;
+  const TOP = 40;
+  const H = 130;
+  const LEFTS = [18, 132, 246];
+  const WRAP = { left: 70, top: 282, width: 220, height: 84 };
+  const JOIN: Point = { x: 180, y: WRAP.top };
+
+  return (
+    <>
+      {LEFTS.map((left, i) => (
+        <Line
+          key={`feed-${i}`}
+          from={{ x: left + W / 2, y: TOP + H + 8 }}
+          to={JOIN}
+          accent={accent}
+          opacity={0.35}
+          thickness={3}
+        />
+      ))}
+
+      {/* 막힘 */}
+      <Box left={LEFTS[0]} top={TOP} width={W} height={H} accent={accent} radius={12} opacity={0.55} />
+      <Cross at={{ x: LEFTS[0] + W / 2, y: TOP + H / 2 }} accent={accent} size={40} />
+
+      {/* 가득 참 */}
+      <Box left={LEFTS[1]} top={TOP} width={W} height={H} accent={accent} radius={12} opacity={0.55} />
+      <Box left={LEFTS[1] + 10} top={TOP + 10} width={W - 20} height={H - 20} accent={accent} radius={6} filled opacity={0.75} />
+
+      {/* 사라짐 */}
+      <Box left={LEFTS[2]} top={TOP} width={W} height={H} accent={accent} radius={12} opacity={0.35} dashed />
+      <Box left={LEFTS[2] + 10} top={TOP + H - 40} width={W - 20} height={30} accent={accent} radius={6} filled opacity={0.25} />
+
+      {/* wrapper */}
+      <Box {...WRAP} accent={accent} radius={14} opacity={0.95} />
+      <Check at={{ x: 180, y: WRAP.top + WRAP.height / 2 }} accent={accent} size={40} />
+    </>
+  );
+}

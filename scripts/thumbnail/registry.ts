@@ -35,6 +35,7 @@ import {
   Merge,
   Resend,
   Direct,
+  Fallible,
 } from "./motifs";
 
 /* ------------------------------------------------------------------ *
@@ -46,7 +47,7 @@ export type MotifName =
   | "rows" | "keyValue" | "toggle" | "proxy" | "window" | "graph" | "cache"
   | "spinner" | "numberLine" | "focus" | "lazy" | "curve" | "markup" | "deps"
   | "recheck" | "brick" | "tiers" | "merge" | "resend"
-  | "direct";
+  | "direct" | "fallible";
 
 export const MOTIFS: Record<MotifName, (p: Shape) => React.ReactElement> = {
   nodes: Nodes,
@@ -76,6 +77,7 @@ export const MOTIFS: Record<MotifName, (p: Shape) => React.ReactElement> = {
   merge: Merge,
   resend: Resend,
   direct: Direct,
+  fallible: Fallible,
 };
 
 /** 모티프마다 다른 색. 같은 그림이 없으니 색도 겹치지 않게 둔다. */
@@ -107,6 +109,7 @@ export const ACCENT: Record<MotifName, string> = {
   merge: "#bef264",
   resend: "#f59e0b",
   direct: "#f0abfc",
+  fallible: "#dc2626",
 };
 
 /**
@@ -144,6 +147,7 @@ export const MOTIF_BY_SLUG: Record<string, MotifName> = {
   "js-sort-timsort": "merge",
   "claude-code-token-optimization": "resend",
   "after-using-claude": "direct",
+  "localstorage-can-fail": "fallible",
 };
 
 /** 아직 배정하지 않은 글이 쓸 기본값. 위에 있는 태그가 이긴다. */
