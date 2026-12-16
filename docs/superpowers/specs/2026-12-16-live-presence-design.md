@@ -154,7 +154,7 @@ Origin이 없는 요청은 받는다. 브라우저는 늘 보내고, 브라우�
 
 ## 배포
 
-- `pnpm --filter worker deploy` (wrangler). 블로그(Pages)와 따로 배포한다. Worker를 먼저 올린다
+- `pnpm --filter worker run deploy` (wrangler). 블로그(Pages)와 따로 배포한다. Worker를 먼저 올린다
 - 사용자가 `wrangler login`을 한 번 해야 한다. 배포는 사용자 승인 후
 - iaman.kr이 Cloudflare DNS에 있어야 커스텀 도메인이 붙는다
 - 무료 플랜 한도는 배포 전에 확인한다

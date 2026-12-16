@@ -72,9 +72,18 @@
    빌드가 통과하는지, 시간이 얼마나 늘었는지 여기에 적는다
 3. main에 합친다 → `pnpm test` → `pnpm build`
 4. `pnpm --filter worker exec wrangler login` (한 번)
-5. `pnpm --filter worker deploy` → `live.iaman.kr` 커스텀 도메인이 붙는다 (iaman.kr이 Cloudflare DNS에 있어야 한다)
+5. `pnpm --filter worker run deploy` → `live.iaman.kr` 커스텀 도메인이 붙는다 (iaman.kr이 Cloudflare DNS에 있어야 한다)
 6. 블로그 푸시 → Pages 배포
 7. 운영에서 확인
    - 두 기기로 같은 글을 열어 "2명"
    - 탭 하나를 2분 넘게 두어도 다시 연결되지 않는지 (ping이 연결을 붙잡는지)
    - Cloudflare 대시보드에서 DO 하루 요청 수. 무료 한도는 요청 100,000/일, duration 13,000 GB-s/일 (DO 가격 문서 2026-12-11 수정본)
+
+## 배포 (2026-12-16)
+
+- `pnpm --filter worker deploy`는 pnpm 자체의 `deploy` 명령이 잡혀 실패했다 (`ERR_PNPM_INVALID_DEPLOY_TARGET`). 스크립트는 `run`을 붙여 `pnpm --filter worker run deploy`로 돌린다
+- wrangler 4.173.1로 `iaman-live`를 올렸다. 바인딩 `env.PRESENCE (Presence)`, 커스텀 도메인 `live.iaman.kr`이 바로 붙었다
+- 운영 확인
+  - curl: `/` 404, `/ws`(업그레이드 아님) 426, 다른 Origin 403
+  - `LIVE_URL=wss://live.iaman.kr/ws node worker/scripts/smoke.mjs` 10개 모두 ok
+- Pages 미리보기(`feat/live-presence`) 빌드는 통과했다. 빌드 시간 비교는 GitHub 체크에 소요 시간이 남지 않아 대시보드에서 따로 본다

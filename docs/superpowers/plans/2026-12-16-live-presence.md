@@ -1275,7 +1275,7 @@ git commit -m "✨ feat: 글 메타 줄과 헤더에 실시간 접속자 수를 
 2. feat/live-presence → main 합치기 (superpowers:finishing-a-development-branch)
 3. main에서 pnpm fonts (새 글자가 있으면) → pnpm test → pnpm build
 4. pnpm --filter worker exec wrangler login   (사용자가 직접, 한 번)
-5. pnpm --filter worker deploy                (live.iaman.kr 커스텀 도메인이 붙는다)
+5. pnpm --filter worker run deploy                (live.iaman.kr 커스텀 도메인이 붙는다)
 6. 블로그 푸시 → Cloudflare Pages 배포
 7. https://iaman.kr 글을 두 기기로 열어 확인
 ```
