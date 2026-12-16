@@ -19,7 +19,8 @@ export default function Footer({ lang, totalUsers }: { lang: Lang; totalUsers: n
     return null;
   }
 
-  const label = totalUsers === null ? null : messages(lang).totalUsersLabel(formatCount(totalUsers));
+  const formatted = totalUsers === null ? null : formatCount(totalUsers);
+  const label = formatted === null ? "" : messages(lang).totalUsersLabel(formatted);
 
   return (
     <footer>
@@ -33,9 +34,9 @@ export default function Footer({ lang, totalUsers }: { lang: Lang; totalUsers: n
             <Link href={localePath(lang, "/")}>https://iaman.kr</Link>
           </div>
         </div>
-        {totalUsers !== null && label !== null && (
+        {formatted !== null && (
           <div className="mt-2 text-sm text-gray-500 dark:text-gray-400" title={label}>
-            <span aria-hidden="true">👥 {formatCount(totalUsers)}</span>
+            <span aria-hidden="true">👥 {formatted}</span>
             <span className="sr-only">{label}</span>
           </div>
         )}

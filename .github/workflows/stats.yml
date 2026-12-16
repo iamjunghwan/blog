@@ -45,4 +45,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/stats.json
           git commit -m "📈 stats: 누적 사용자 수를 갱신한다"
+          # 실행 중에 main에 다른 커밋이 들어왔어도 밀어 넣을 수 있게 그 위로 옮긴다.
+          git pull --rebase
           git push
