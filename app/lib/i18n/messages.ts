@@ -38,6 +38,10 @@ type Messages = {
   scrollToTop: string;
   /** 각주의 되돌아가기 링크(화살표 기호) 이름. aria-label로만 쓴다. */
   footnoteBack: string;
+  /** 글 메타 줄의 실시간 독자 수 */
+  postReaders: (n: number) => string;
+  /** 헤더의 사이트 전체 접속자 수 */
+  siteOnline: (n: number) => string;
 };
 
 export const MESSAGES: Record<Lang, Messages> = {
@@ -66,6 +70,8 @@ export const MESSAGES: Record<Lang, Messages> = {
     aboutSince: (yearMonth) => `writing since ${yearMonth}`,
     scrollToTop: "맨 위로",
     footnoteBack: "본문으로",
+    postReaders: (n) => `지금 ${n}명이 읽는 중`,
+    siteOnline: (n) => `${n}명 접속 중`,
   },
   en: {
     allPosts: "All posts →",
@@ -90,6 +96,8 @@ export const MESSAGES: Record<Lang, Messages> = {
     aboutSince: (yearMonth) => `writing since ${yearMonth}`,
     scrollToTop: "Back to top",
     footnoteBack: "Back to content",
+    postReaders: (n) => `${n} reading now`,
+    siteOnline: (n) => `${n} online`,
   },
 };
 
