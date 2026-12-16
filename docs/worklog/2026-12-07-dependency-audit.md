@@ -17,7 +17,10 @@ GitHub Dependabot에 열린 경고가 87건 있었다. `pnpm audit`로는 패키
 - 범위 안 업데이트로 안 풀리는 두 건은 `pnpm-workspace.yaml`의 `overrides`로 같은 메이저 안에서 막았다
   - `postcss-selector-parser@6` → `^6.1.5` (@tailwindcss/typography가 6.0.10으로 고정)
   - `yaml@2` → `^2.8.3`
-  - pnpm 10.28은 package.json의 `pnpm.overrides`를 읽지 않는다
+  - 처음엔 package.json `pnpm.overrides`에 넣었다가 "no longer read" 경고를 보고 옮겼다
+  - 정정: 그 경고는 전역 pnpm 11.15.1이 찍은 것이다. 이 저장소는 `packageManager`로 10.28.2를 쓰고,
+    시험 프로젝트로 확인하니 10.28.2는 package.json의 overrides도 적용한다. pnpm 11부터 읽지 않으므로
+    `pnpm-workspace.yaml`에 두는 것은 그대로 맞다
 
 ## 확인
 
