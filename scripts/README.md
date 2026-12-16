@@ -8,8 +8,9 @@
 | `pnpm thumbnail [slug]` | 대표 이미지(og:image)를 그리고 frontmatter를 갱신한다 | 글을 공개하기 전 |
 | `pnpm fonts` | 본문 폰트에서 실제로 쓰는 글자만 남긴다 | 글에 새 글자가 들어왔을 때 |
 | `pnpm icons` | `public/iaman.png`에서 파비콘을 뽑는다 | 로고를 바꿨을 때 |
+| `pnpm stats` | GA4 누적 사용자 수를 `content/stats.json`에 쓴다 (`GA4_SA_KEY` 필요) | GitHub Actions가 매일 돌린다. 손으로 돌릴 일은 거의 없다 |
 
-위 넷은 `package.json`에 등록돼 있다. 아래 하나는 아니다.
+위 다섯은 `package.json`에 등록돼 있다. 아래 하나는 아니다.
 
 | 파일 | 하는 일 |
 |---|---|

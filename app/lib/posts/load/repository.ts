@@ -8,6 +8,11 @@ export const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 /** 홈 Most Read 목록. slug 배열이고 순서가 순위다. */
 export const FEATURED_FILE = path.join(process.cwd(), "content", "featured.json");
 
+/** 누적 사용자 수. GitHub Actions(scripts/stats.ts)가 매일 갱신한다. */
+export const STATS_FILE = path.join(process.cwd(), "content", "stats.json");
+
+export type SiteStats = { totalUsers: number };
+
 /** 글 폴더에 있어야 하는 언어들. 폴더가 없으면 빌드가 실패한다. */
 export const LANGS: readonly Lang[] = ["ko", "en"];
 
@@ -113,6 +118,30 @@ export function loadFeaturedSlugs(file: string): string[] {
 /** content/featured.json의 slug 목록. 글처럼 dev에서는 매번 읽는다. */
 export function featuredSlugs(): string[] {
   return loadFeaturedSlugs(FEATURED_FILE);
+}
+
+/**
+ * 파일이 없거나 형식이 틀리면 null — 숫자만 숨기고 빌드는 계속한다.
+ * 글·featured와 달리 사이트의 본 기능이 아니라서 빌드를 멈출 이유가 없다.
+ */
+export function loadSiteStats(file: string): SiteStats | null {
+  if (!fs.existsSync(file)) return null;
+  try {
+    const data: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+    const n = (data as { totalUsers?: unknown } | null)?.totalUsers;
+    if (!Array.isArray(data) && typeof n === "number" && Number.isInteger(n) && n >= 0) {
+      return { totalUsers: n };
+    }
+  } catch {
+    // 아래에서 경고한다.
+  }
+  console.warn(`${file}: { "totalUsers": 0 이상 정수 } 형식이 아니라 누적 사용자 수를 숨긴다`);
+  return null;
+}
+
+/** content/stats.json. 없으면 null. */
+export function siteStats(): SiteStats | null {
+  return loadSiteStats(STATS_FILE);
 }
 
 /**

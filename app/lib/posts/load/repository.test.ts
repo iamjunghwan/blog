@@ -7,6 +7,7 @@ import {
   loadAllPosts,
   loadFeaturedSlugs,
   loadPosts,
+  loadSiteStats,
   shouldIncludeDrafts,
 } from "@/app/lib/posts/load/repository";
 
@@ -163,4 +164,21 @@ test("loadFeaturedSlugs는 파일이 없으면 던진다", () => {
   assert.throws(() =>
     loadFeaturedSlugs(path.join(os.tmpdir(), "no-such-dir-featured", "featured.json")),
   );
+});
+
+test("loadSiteStats는 totalUsers를 읽는다", () => {
+  const file = writeTempJson('{ "totalUsers": 12345 }');
+  assert.deepEqual(loadSiteStats(file), { totalUsers: 12345 });
+});
+
+test("loadSiteStats는 파일이 없으면 null", () => {
+  assert.equal(loadSiteStats(path.join(os.tmpdir(), "no-such-stats-file.json")), null);
+});
+
+test("loadSiteStats는 형식이 틀리면 경고하고 null", (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  for (const content of ["not json", "[]", '{"totalUsers":"1"}', '{"totalUsers":-1}', '{"totalUsers":1.5}', "{}"]) {
+    assert.equal(loadSiteStats(writeTempJson(content)), null, content);
+  }
+  assert.equal(warn.mock.callCount(), 6);
 });

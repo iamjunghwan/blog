@@ -11,7 +11,8 @@
     "new-post": "tsx scripts/new-post.ts",
     "thumbnail": "tsx scripts/thumbnail/main.tsx",
     "icons": "tsx scripts/icons.ts",
-    "fonts": "tsx scripts/fonts.ts"
+    "fonts": "tsx scripts/fonts.ts",
+    "stats": "tsx scripts/stats.ts"
   },
   "packageManager": "pnpm@10.28.2",
   "engines": {
