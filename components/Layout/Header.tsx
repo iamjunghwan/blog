@@ -51,6 +51,7 @@ export default function Header({ lang }: { lang: Lang }) {
           <Theme />
         </div>
         <div className="sm:hidden flex items-center">
+          <SiteOnline lang={lang} compact />
           <Search index={index} lang={lang} />
           <LanguageSwitch lang={lang} bilingualSlugs={bothLangs} />
           <Theme />
