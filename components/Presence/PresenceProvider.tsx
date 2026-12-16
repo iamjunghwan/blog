@@ -81,7 +81,9 @@ export default function PresenceProvider({ children }: { children: ReactNode }) 
         if (message !== null) setCounts({ site: message.site, post: message.post ?? null });
       };
       ws.onclose = () => {
-        if (wsRef.current === ws) wsRef.current = null;
+        // 교체된 이전 연결이 닫힐 때 새 연결의 숫자를 지우지 않는다.
+        if (wsRef.current !== ws) return;
+        wsRef.current = null;
         // 오래된 숫자를 남기지 않는다.
         setCounts(EMPTY);
         if (!stopped && !document.hidden) scheduleRetry();
@@ -90,6 +92,7 @@ export default function PresenceProvider({ children }: { children: ReactNode }) 
 
     const onVisibilityChange = () => {
       if (document.hidden) {
+        clearTimeout(hideTimer);
         hideTimer = setTimeout(() => wsRef.current?.close(1000), HIDDEN_CLOSE_MS);
         return;
       }
@@ -121,7 +124,8 @@ export default function PresenceProvider({ children }: { children: ReactNode }) 
 
   const enter = useCallback((next: string) => {
     setSlug(next);
-    // 앞 글의 숫자가 새 글에 잠깐 비치지 않게 지운다. 서버 답이 곧 채운다.
+    // 앞 글의 숫자는 지우지만, 서버 메시지에는 slug가 없어 이미 오던 앞 글의 답은
+    // 서버가 새 글 기준으로 답할 때까지 최대 한 왕복 동안 비칠 수 있다.
     setCounts((c) => ({ ...c, post: null }));
   }, []);
 
