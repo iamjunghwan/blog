@@ -1,4 +1,7 @@
-# 단일 패키지 저장소다. pnpm 10은 overrides를 package.json이 아니라 여기서 읽는다.
+# 블로그(루트)와 접속자 수 Worker(worker/) 두 패키지다.
+# pnpm 10은 overrides를 package.json이 아니라 여기서 읽는다.
+packages:
+  - worker
 
 # 하위 의존성의 알려진 취약점을 같은 메이저 안에서 막는다.
 # - @tailwindcss/typography가 postcss-selector-parser를 6.0.10으로 고정해 둔다
