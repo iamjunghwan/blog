@@ -13,6 +13,7 @@ import Footer from "@/components/Layout/Footer";
 import Article from "@/components/Layout/Article";
 import PresenceProvider from "@/components/Presence/PresenceProvider";
 import { fonts } from "@/app/utils/fonts";
+import { siteStats } from "@/app/lib/posts/load/repository";
 import type { Lang } from "@/app/lib/posts/types";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -59,7 +60,7 @@ export default function RootShell({
               <div className="flex flex-col justify-between min-h-screen">
                 <Headers lang={lang} />
                 <Article>{children}</Article>
-                <Footer lang={lang} />
+                <Footer lang={lang} totalUsers={siteStats()?.totalUsers ?? null} />
               </div>
             </div>
           </PresenceProvider>

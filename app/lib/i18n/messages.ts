@@ -42,6 +42,8 @@ type Messages = {
   postReaders: (n: number) => string;
   /** 헤더의 사이트 전체 접속자 수 */
   siteOnline: (n: number) => string;
+  /** 푸터 누적 사용자 수. 화면에는 👥와 숫자만 보이고 이 문구는 sr-only·title이다. */
+  totalUsersLabel: (formatted: string) => string;
 };
 
 export const MESSAGES: Record<Lang, Messages> = {
@@ -72,6 +74,7 @@ export const MESSAGES: Record<Lang, Messages> = {
     footnoteBack: "본문으로",
     postReaders: (n) => `지금 ${n}명이 읽는 중`,
     siteOnline: (n) => `${n}명 접속 중`,
+    totalUsersLabel: (formatted) => `지금까지 다녀간 사람 ${formatted}명`,
   },
   en: {
     allPosts: "All posts →",
@@ -98,6 +101,7 @@ export const MESSAGES: Record<Lang, Messages> = {
     footnoteBack: "Back to content",
     postReaders: (n) => `${n} reading now`,
     siteOnline: (n) => `${n} online`,
+    totalUsersLabel: (formatted) => `${formatted} visitors so far`,
   },
 };
 

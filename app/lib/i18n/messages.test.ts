@@ -38,3 +38,8 @@ test("접속자 수 문구는 수를 받아 만든다", () => {
   assert.equal(messages("ko").siteOnline(7), "7명 접속 중");
   assert.equal(messages("en").siteOnline(7), "7 online");
 });
+
+test("누적 사용자 수 문구는 쉼표 찍힌 수를 받아 만든다", () => {
+  assert.equal(messages("ko").totalUsersLabel("12,345"), "지금까지 다녀간 사람 12,345명");
+  assert.equal(messages("en").totalUsersLabel("12,345"), "12,345 visitors so far");
+});
