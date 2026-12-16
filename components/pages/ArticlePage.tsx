@@ -20,6 +20,7 @@ const ArticlePage = ({ lang, slug }: { lang: Lang; slug: string }) => {
       <JsonLd data={blogPostingJsonLd(post, lang)} />
       <ArticleContent
         content={renderPostBody(post.body, lang)}
+        slug={post.slug}
         date={post.date}
         tags={post.tags}
         lang={lang}

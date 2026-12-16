@@ -11,6 +11,7 @@ import { ThemeProvider } from "next-themes";
 import Headers from "@/components/Layout/Header";
 import Footer from "@/components/Layout/Footer";
 import Article from "@/components/Layout/Article";
+import PresenceProvider from "@/components/Presence/PresenceProvider";
 import { fonts } from "@/app/utils/fonts";
 import type { Lang } from "@/app/lib/posts/types";
 
@@ -53,13 +54,15 @@ export default function RootShell({
           storageKey="blog-Theme"
           attribute="class"
         >
-          <div className="mx-auto max-w-3xl px-6">
-            <div className="flex flex-col justify-between min-h-screen">
-              <Headers lang={lang} />
-              <Article>{children}</Article>
-              <Footer lang={lang} />
+          <PresenceProvider>
+            <div className="mx-auto max-w-3xl px-6">
+              <div className="flex flex-col justify-between min-h-screen">
+                <Headers lang={lang} />
+                <Article>{children}</Article>
+                <Footer lang={lang} />
+              </div>
             </div>
-          </div>
+          </PresenceProvider>
         </ThemeProvider>
       </body>
     </html>
