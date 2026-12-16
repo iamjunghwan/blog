@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "tsx --test \"app/**/*.test.ts\"",
+    "test": "tsx --test \"app/**/*.test.ts\" \"worker/src/**/*.test.ts\"",
     "new-post": "tsx scripts/new-post.ts",
     "thumbnail": "tsx scripts/thumbnail/main.tsx",
     "icons": "tsx scripts/icons.ts",

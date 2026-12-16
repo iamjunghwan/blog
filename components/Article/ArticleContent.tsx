@@ -8,11 +8,13 @@ import type { Lang } from "@/app/lib/posts/types";
 // 폰트는 body의 font-custom을 상속받는다. 여기서 다시 지정하지 않는다.
 export default function ArticleContent({
   content,
+  slug,
   date,
   tags,
   lang,
 }: {
   content: string;
+  slug: string;
   date: string;
   tags: string[];
   lang: Lang;
@@ -30,7 +32,7 @@ export default function ArticleContent({
       {/* children으로 넘기므로 아래 조각들은 서버에서 그려진 채로 전달된다. */}
       <ArticleInteractions>
         <div dangerouslySetInnerHTML={{ __html: head }}></div>
-        <ArticleMeta date={date} tags={tags} lang={lang} />
+        <ArticleMeta slug={slug} date={date} tags={tags} lang={lang} />
         {rest !== "" && (
           <div
             className="article-rest"

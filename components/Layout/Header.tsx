@@ -4,6 +4,7 @@ import LanguageSwitch from "@/components/Layout/LanguageSwitch";
 import Theme from "../Button/Theme";
 import Search from "../Search/components/Search";
 import MenuToggleButton from "../Button/MenuToggleButton";
+import SiteOnline from "@/components/Presence/SiteOnline";
 import { allPosts } from "@/app/lib/posts/load/repository";
 import { bilingualSlugs, postsIn, searchIndex } from "@/app/lib/posts/query/queries";
 import { localePath } from "@/app/lib/i18n/paths";
@@ -44,6 +45,7 @@ export default function Header({ lang }: { lang: Lang }) {
           <Link className="p-4" href={localePath(lang, "/about")}>
             {"About"}
           </Link>
+          <SiteOnline lang={lang} />
           <Search index={index} lang={lang} />
           <LanguageSwitch lang={lang} bilingualSlugs={bothLangs} />
           <Theme />

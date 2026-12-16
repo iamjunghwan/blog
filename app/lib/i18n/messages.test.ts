@@ -31,3 +31,10 @@ test("맨 위로 버튼 이름", () => {
   assert.equal(messages("ko").scrollToTop, "맨 위로");
   assert.equal(messages("en").scrollToTop, "Back to top");
 });
+
+test("접속자 수 문구는 수를 받아 만든다", () => {
+  assert.equal(messages("ko").postReaders(3), "지금 3명이 읽는 중");
+  assert.equal(messages("en").postReaders(3), "3 reading now");
+  assert.equal(messages("ko").siteOnline(7), "7명 접속 중");
+  assert.equal(messages("en").siteOnline(7), "7 online");
+});
