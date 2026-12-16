@@ -11,7 +11,7 @@
  *
  ****************************************/
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { parseServerMessage, type ClientMessage } from "@worker/protocol";
+import { parseServerMessage, PING_INTERVAL_MS, type ClientMessage } from "@worker/protocol";
 import { backoffDelay } from "@/app/lib/presence/backoff";
 import { endpointFor } from "@/app/lib/presence/endpoint";
 
@@ -72,15 +72,21 @@ export default function PresenceProvider({ children }: { children: ReactNode }) 
         return;
       }
       wsRef.current = ws;
+      let pingTimer: ReturnType<typeof setInterval> | undefined;
       ws.onopen = () => {
         attempt = 0;
         sendSlug(ws, slugRef.current);
+        // 끊긴 연결을 서버가 가려낼 수 있게 살아 있다고 알린다. 답 "pong"은 onmessage에서 버려진다.
+        pingTimer = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) ws.send("ping");
+        }, PING_INTERVAL_MS);
       };
       ws.onmessage = (event) => {
         const message = parseServerMessage(event.data);
         if (message !== null) setCounts({ site: message.site, post: message.post ?? null });
       };
       ws.onclose = () => {
+        clearInterval(pingTimer);
         // 교체된 이전 연결이 닫힐 때 새 연결의 숫자를 지우지 않는다.
         if (wsRef.current !== ws) return;
         wsRef.current = null;

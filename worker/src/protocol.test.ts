@@ -3,11 +3,15 @@ import assert from "node:assert/strict";
 import {
   countPresence,
   isAllowedOrigin,
+  isStale,
   isValidSlug,
   MAX_MESSAGE_BYTES,
   messageFor,
   parseClientMessage,
   parseServerMessage,
+  PING_INTERVAL_MS,
+  STALE_AFTER_MS,
+  SWEEP_INTERVAL_MS,
 } from "./protocol";
 
 test("slug는 소문자·숫자·하이픈 1~100자만 받는다", () => {
@@ -108,4 +112,18 @@ test("Origin: 다른 곳은 막는다", () => {
   assert.equal(isAllowedOrigin("https://iaman.kr.evil.example"), false);
   assert.equal(isAllowedOrigin("https://localhost:3000"), false);
   assert.equal(isAllowedOrigin("null"), false);
+});
+
+test("끊긴 연결: 마지막 소식에서 90초를 넘기면 끊긴 것이다", () => {
+  assert.equal(isStale(0, 90_000), false);
+  assert.equal(isStale(0, 90_001), true);
+  assert.equal(isStale(1_000, 1_000), false);
+});
+
+test("ping 간격은 끊김 판단 시간 안에 두 번 넘게 들어간다", () => {
+  // ping 하나가 늦거나 빠져도 끊긴 것으로 보지 않는다.
+  assert.equal(PING_INTERVAL_MS, 30_000);
+  assert.equal(STALE_AFTER_MS, 90_000);
+  assert.equal(SWEEP_INTERVAL_MS, 60_000);
+  assert.ok(STALE_AFTER_MS >= PING_INTERVAL_MS * 3);
 });

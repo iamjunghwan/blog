@@ -1,13 +1,17 @@
 // wrangler dev(ws://localhost:8787/ws)에 붙어 수가 맞는지 본다. 손으로 돌린다.
 //   터미널 1: pnpm --filter worker dev
 //   터미널 2: pnpm --filter worker smoke
-const URL = process.env.LIVE_URL ?? "ws://localhost:8787/ws";
+const WS_URL = process.env.LIVE_URL ?? "ws://localhost:8787/ws";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function open(name) {
-  const ws = new WebSocket(URL);
-  const state = { ws, last: null };
+  const ws = new WebSocket(WS_URL);
+  const state = { ws, last: null, pong: false };
   ws.addEventListener("message", (e) => {
+    if (e.data === "pong") {
+      state.pong = true;
+      return;
+    }
     state.last = JSON.parse(e.data);
   });
   return new Promise((resolve, reject) => {
@@ -25,6 +29,11 @@ function expect(name, actual, expected) {
 const a = await open("A");
 await wait(300);
 expect("A 혼자 접속", a.last, { site: 1 });
+
+a.ws.send("ping");
+await wait(300);
+expect("ping에 pong", a.pong, true);
+expect("ping은 수를 바꾸지 않는다", a.last, { site: 1 });
 
 a.ws.send(JSON.stringify({ slug: "smoke-post" }));
 const b = await open("B");

@@ -13,6 +13,13 @@
 /** 클라이언트 메시지 최대 크기. slug 100자에 JSON 껍데기를 더해도 한참 남는다. */
 export const MAX_MESSAGE_BYTES = 200;
 
+/** 클라이언트가 문자열 "ping"을 보내는 간격. 런타임이 DO를 깨우지 않고 "pong"으로 답한다. */
+export const PING_INTERVAL_MS = 30_000;
+/** 마지막 ping(없으면 연결 시각)에서 이만큼 지나면 끊긴 연결로 본다. ping 두 번이 빠져도 버틴다. */
+export const STALE_AFTER_MS = 90_000;
+/** 연결이 남아 있는 동안 끊긴 연결을 다시 세는 간격 (DO 알람). 하루 최대 1,440번이다. */
+export const SWEEP_INTERVAL_MS = 60_000;
+
 const SLUG_PATTERN = /^[a-z0-9-]{1,100}$/;
 const ORIGIN_PATTERN = /^(https:\/\/iaman\.kr|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
@@ -78,4 +85,8 @@ export function messageFor(slug: string | null, count: PresenceCount): ServerMes
  */
 export function isAllowedOrigin(origin: string | null): boolean {
   return origin === null || ORIGIN_PATTERN.test(origin);
+}
+
+export function isStale(lastSeenMs: number, nowMs: number): boolean {
+  return nowMs - lastSeenMs > STALE_AFTER_MS;
 }
