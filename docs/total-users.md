@@ -98,7 +98,7 @@ concurrency:
 
 | 단계 | 하는 일 |
 |---|---|
-| `actions/checkout@v7` | 저장소를 받는다. `ref`가 없으면 실행시킨 브랜치 — 정기 실행은 기본 브랜치(main), 버튼은 고른 브랜치 |
+| `actions/checkout@v7` | 저장소를 받는다. `ref: main`이라 버튼에서 다른 브랜치를 골라도 늘 main을 받는다 (`ref`가 없으면 실행시킨 브랜치를 받는다) |
 | `pnpm/action-setup@v6` | pnpm 설치. 버전은 `package.json`의 `packageManager`(10.28.2) |
 | `actions/setup-node@v7` | Node 24.13.0 설치, pnpm 저장소 캐시 |
 | `pnpm install --frozen-lockfile` | lock 파일 그대로 설치. 다르면 실패 |

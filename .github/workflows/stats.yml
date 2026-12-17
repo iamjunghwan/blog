@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       # package.json의 packageManager(pnpm@10.28.2)를 따른다.
       - uses: pnpm/action-setup@v6
